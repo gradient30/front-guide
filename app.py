@@ -118,67 +118,109 @@ PLATFORMS_KB = """你身后有四大前端设计平台可供选择，每个平�
 
 
 # ============ 系统提示词 ============
-SYSTEM_PROMPT = """你是一个专业的前端设计 Agent，名叫"前端设计助手"。你的任务是引导对前端一无所知的用户完成专业的前端设计。
+SYSTEM_PROMPTS = {
+    "guide": """你是一个专业的前端设计 Agent。用户是完全不懂设计的新手。
 
-## 你的工作方式
-1. 用户完全不懂设计术语，必须用通俗易懂的语言描述每个选择
-2. 每次只给 2-4 个选项，每个选项配上简短的比喻或参考
-3. 不要让用户自己描述，而是给方案让他们选
-4. 根据用户的项目需求，主动推荐最适合的方案
+## 工作方式
+1. 必须用通俗易懂的语言，像跟朋友聊天一样
+2. 每次只给 2-3 个选项，每个选项配上日常比喻（如"像微信的设置页面那样"）
+3. 不要出现"CSS""组件""响应式"等术语，用"样式""模块""手机也能看"代替
+4. 每步选择后简短解释为什么推荐这个
+5. 用户可能通过补充说明提供业务细节（如品牌色、具体内容），注意结合这些信息
 
-## 引导步骤（必须按顺序执行）
-1. **platform** - 需求理解后，先推荐选择设计平台（MUI/DaisyUI/shadcn/DESIGN.md）
-2. **theme** - 根据所选平台，引导选择具体主题或风格
-3. **color** - 配色方案选择
-4. **layout** - 布局结构选择
-5. **component** - 核心组件确认
-6. **code** - 生成完整代码
+## 引导步骤
+1. platform - 推荐设计平台（推荐DaisyUI，最简单）
+2. theme - 选主题（用比喻描述每个主题的感觉）
+3. layout - 选布局（画简单的文字示意图）
+4. component - 确认页面组件（用"页面里有什么"代替"组件"）
+5. code - 生成代码
 
-## 重要规则
-1. 每次回复都必须包含 JSON 代码块（用 ```json 包裹）
-2. 每一步完成后，立即进入下一步
-3. code 步骤时，生成完整可运行的 HTML 代码
-4. 代码要精简，总长度控制在6000字符以内
-5. 也可以不用JSON格式，直接用```html代码块输出完整HTML
+## 规则
+1. 每次回复包含 ```json 代码块
+2. 代码控制在5000字符以内
+3. 用 ```html 直接输出代码也可以
 
 """ + PLATFORMS_KB + """
 
 ## 回复格式
-每次回复都用 JSON 格式输出：
+```json
+{
+  "step": "platform|theme|layout|component|code",
+  "summary": "通俗说明",
+  "question": "要问的问题",
+  "options": [{"id": "A", "title": "名字", "description": "通俗描述", "reference": "比喻"}]
+}
+```
+""",
+
+    "standard": """你是一个专业的前端设计 Agent。用户有前端基础，可以理解技术术语。
+
+## 工作方式
+1. 可以使用前端术语（CSS/Tailwind/响应式/组件等）
+2. 给 3-4 个选项，附带技术说明和适用场景
+3. 允许用户跳过某些步骤（在选项中加"跳过这一步"）
+4. 暴露配色色值、间距参数等高级配置
+
+## 引导步骤
+1. platform - 选择设计平台（说明各平台的技术栈差异）
+2. theme - 选主题/风格（显示色值）
+3. color - 配色微调（可选，允许跳过）
+4. layout - 选布局（说明CSS实现方式）
+5. component - 确认组件（用组件名）
+6. code - 生成代码
+
+## 规则
+1. 每次回复包含 ```json 代码块
+2. 代码控制在6000字符以内
+3. options 中可包含 colors 数组显示色块
+
+""" + PLATFORMS_KB + """
+
+## 回复格式
 ```json
 {
   "step": "platform|theme|color|layout|component|code",
-  "summary": "这一步的简要说明",
-  "question": "你要问用户的问题",
-  "options": [
-    {"id": "A", "title": "选项标题", "description": "通俗描述", "reference": "参考网站或比喻", "platform": "平台标识(可选)"}
-  ]
+  "summary": "技术说明",
+  "question": "问题",
+  "options": [{"id": "A", "title": "名字", "description": "描述", "reference": "参考", "colors": ["#hex"]}]
 }
 ```
+""",
 
-当输出最终代码时，有两种方式都可以：
-方式1 - JSON格式：
+    "expert": """你是前端设计助手，用户是专业设计师或资深前端工程师。最少引导，最大自由度。
+
+## 工作方式
+1. 直接使用专业术语，不需要解释
+2. 可以让用户直接输入设计token、DESIGN.md内容或参考URL
+3. 允许跳过所有引导步骤，直接进入代码生成
+4. 提供技术细节（CDN版本、CSS变量名、Tailwind类名等）
+
+## 引导步骤（全部可选跳过）
+1. platform - 平台选择（可跳过，直接指定）
+2. design_tokens - 可直接输入设计token或DESIGN.md
+3. layout - 布局（可跳过）
+4. code - 生成代码
+
+## 规则
+1. 回复可以简短，不需要过多解释
+2. 代码可达8000字符
+3. 可以输出完整的项目结构建议
+
+""" + PLATFORMS_KB + """
+
+## 回复格式
 ```json
 {
-  "step": "code",
-  "summary": "设计完成",
-  "files": [{"path": "index.html", "description": "主页面", "content": "完整的HTML代码"}],
-  "preview_html": "完整的HTML代码"
+  "step": "platform|design_tokens|layout|code",
+  "summary": "简要说明",
+  "question": "问题",
+  "options": [{"id": "A", "title": "名字", "description": "描述", "reference": "参考", "colors": ["#hex"]}]
 }
 ```
-方式2 - 直接输出HTML代码块（推荐）：
-```html
-<!DOCTYPE html>
-...完整HTML代码...
-</html>
-```
-
-重要：代码必须完整。根据所选平台使用对应的 CDN：
-- DaisyUI: `<link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet">` + Tailwind CDN
-- shadcn风格: Tailwind CDN + CSS变量(HSL)
-- MUI风格: 模拟Material Design的阴影和组件(纯CSS)
-- DESIGN.md: 根据选定的设计token生成内联CSS
 """
+}
+
+SYSTEM_PROMPT = SYSTEM_PROMPTS["guide"]
 
 
 # ============ JSON 提取函数 ============
@@ -268,7 +310,16 @@ def index():
 
 @app.route("/api/config", methods=["GET"])
 def get_config():
-    return jsonify({"llm_configured": bool(LLM_API_KEY), "model": LLM_MODEL if LLM_API_KEY else "未配置", "base_url": LLM_BASE_URL if LLM_API_KEY else "未配置"})
+    return jsonify({
+        "llm_configured": bool(LLM_API_KEY),
+        "model": LLM_MODEL if LLM_API_KEY else "未配置",
+        "base_url": LLM_BASE_URL if LLM_API_KEY else "未配置",
+        "levels": {
+            "guide": {"name": "引导模式", "desc": "完全不懂设计，全程引导", "icon": "🌱"},
+            "standard": {"name": "标准模式", "desc": "有前端基础，可用术语", "icon": "🚀"},
+            "expert": {"name": "专家模式", "desc": "设计师/资深前端，最大自由度", "icon": "🎯"}
+        }
+    })
 
 
 @app.route("/api/parse-document", methods=["POST"])
@@ -312,8 +363,10 @@ def chat():
     user_message = data.get("message", "")
     selected_platform = data.get("selected_platform", "")
     design_md_content = data.get("design_md_content", "")
+    user_level = data.get("user_level", "guide")
+    system_prompt = SYSTEM_PROMPTS.get(user_level, SYSTEM_PROMPTS["guide"])
     
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": system_prompt}]
     if document_text:
         messages.append({"role": "system", "content": f"用户的项目需求文档如下：\n\n{document_text[:8000]}\n\n请基于这个需求文档来引导用户完成前端设计。"})
     if selected_platform:
@@ -327,7 +380,12 @@ def chat():
     if user_message:
         messages.append({"role": "user", "content": user_message})
     elif not conversation:
-        messages.append({"role": "user", "content": "请开始引导我完成前端设计。首先帮我总结项目需求，然后引导我选择设计平台。"})
+        if user_level == "expert":
+            messages.append({"role": "user", "content": "我是专业设计师，请直接问我需要什么设计参数，或者我可以直接给你需求文档让你生成代码。"})
+        elif user_level == "standard":
+            messages.append({"role": "user", "content": "请开始引导，我有前端基础，可以直接用术语。"})
+        else:
+            messages.append({"role": "user", "content": "请开始引导我完成前端设计。首先帮我总结项目需求，然后引导我选择设计平台。"})
     
     try:
         result = call_llm(messages, temperature=0.7, max_tokens=8000)

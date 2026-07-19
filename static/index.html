@@ -43,6 +43,30 @@
       <p class="text-gray-500 mt-2">整合 MUI / DaisyUI / shadcn/ui / DESIGN.md 四大设计平台，小白也能设计出优秀 UI</p>
     </div>
 
+    <!-- 水平切换 badge -->
+    <div class="flex items-center justify-center gap-2 mb-4">
+      <span class="text-sm text-gray-400">当前模式：</span>
+      <div class="relative">
+        <button id="levelBadge" class="text-sm px-4 py-1.5 bg-purple-100 text-purple-600 rounded-full font-medium hover:bg-purple-200 transition flex items-center gap-1">
+          <span id="levelIcon">🌱</span> <span id="levelText">引导模式</span> <span class="text-xs">▾</span>
+        </button>
+        <div id="levelDropdown" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-1 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 min-w-[280px]">
+          <div class="level-option px-4 py-2 hover:bg-purple-50 cursor-pointer flex items-start gap-2" data-level="guide">
+            <span class="text-xl">🌱</span>
+            <div><div class="font-medium text-sm text-gray-800">引导模式</div><div class="text-xs text-gray-400">完全不懂设计，全程选项引导，通俗比喻</div></div>
+          </div>
+          <div class="level-option px-4 py-2 hover:bg-purple-50 cursor-pointer flex items-start gap-2" data-level="standard">
+            <span class="text-xl">🚀</span>
+            <div><div class="font-medium text-sm text-gray-800">标准模式</div><div class="text-xs text-gray-400">有前端基础，可用术语，显示色值参数</div></div>
+          </div>
+          <div class="level-option px-4 py-2 hover:bg-purple-50 cursor-pointer flex items-start gap-2" data-level="expert">
+            <span class="text-xl">🎯</span>
+            <div><div class="font-medium text-sm text-gray-800">专家模式</div><div class="text-xs text-gray-400">设计师/资深前端，最少引导，最大自由度</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="flex items-center justify-center gap-2 mb-8 flex-wrap" id="stepBar">
       <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-active" data-step="1"><span>1</span> 上传需求</div>
       <div class="text-gray-400">→</div>
@@ -51,6 +75,29 @@
       <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-pending" data-step="3"><span>3</span> 设计引导</div>
       <div class="text-gray-400">→</div>
       <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-pending" data-step="4"><span>4</span> 生成代码</div>
+    </div>
+
+    <!-- 专家模式快捷面板 -->
+    <div id="expertPanel" class="hidden bg-white rounded-2xl shadow-lg p-8 mb-4">
+      <h2 class="text-xl font-bold mb-2 text-gray-800">专家模式</h2>
+      <p class="text-sm text-gray-400 mb-6">不确定选哪个？选"完整引导"即可，和标准流程一样但用专业术语。</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button id="expertFullGuide" class="border-2 border-gray-200 rounded-xl p-5 text-center hover:border-indigo-400 transition">
+          <div class="text-3xl mb-2">📝</div>
+          <h3 class="font-bold text-gray-800">完整引导</h3>
+          <p class="text-sm text-gray-500 mt-1">走完整流程，用专业术语</p>
+        </button>
+        <button id="expertDirectCode" class="border-2 border-gray-200 rounded-xl p-5 text-center hover:border-indigo-400 transition">
+          <div class="text-3xl mb-2">⚡</div>
+          <h3 class="font-bold text-gray-800">直接生成代码</h3>
+          <p class="text-sm text-gray-500 mt-1">输入需求直接出代码，跳过引导</p>
+        </button>
+        <button id="expertDesignMd" class="border-2 border-gray-200 rounded-xl p-5 text-center hover:border-indigo-400 transition">
+          <div class="text-3xl mb-2">🎨</div>
+          <h3 class="font-bold text-gray-800">DESIGN.md 模式</h3>
+          <p class="text-sm text-gray-500 mt-1">选品牌设计规范生成</p>
+        </button>
+      </div>
     </div>
 
     <!-- 步骤1: 上传需求 -->
@@ -127,6 +174,13 @@
       </div>
       <div id="chatMessages" class="space-y-4 mb-4 max-h-[500px] overflow-y-auto p-2"></div>
       <div id="optionArea" class="mb-4"></div>
+      <div id="supplementArea" class="hidden mb-3">
+        <label class="text-xs text-gray-400 block mb-1">补充说明（选填，告诉AI你的具体需求）</label>
+        <div class="flex gap-2">
+          <input id="supplementInput" type="text" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm" placeholder="比如：主色用品牌橙#FF6600，要放3张优惠券...">
+          <button id="supplementBtn" class="px-3 py-2 text-sm text-indigo-500 border border-indigo-200 rounded-lg hover:bg-indigo-50">添加</button>
+        </div>
+      </div>
       <div class="flex gap-2">
         <input id="userInput" type="text" class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400" placeholder="输入你的想法，或直接点击上方选项...">
         <button id="sendBtn" class="px-6 py-3 bg-indigo-500 text-white rounded-xl font-medium hover:bg-indigo-600 transition">发送</button>
@@ -152,7 +206,7 @@
   </div>
 
   <script>
-    let state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "" };
+    let state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "", userLevel: "guide" };
 
     function setStep(n) { document.querySelectorAll(".step-item").forEach((el, i) => { let n2 = i + 1; el.classList.remove("step-active", "step-done", "step-pending"); if (n2 < n) el.classList.add("step-done"); else if (n2 === n) el.classList.add("step-active"); else el.classList.add("step-pending"); }); }
     function escapeHtml(t) { let d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
@@ -195,7 +249,7 @@
       document.getElementById("userInput").value = ""; showTyping();
       document.getElementById("sendBtn").disabled = true;
       try {
-        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: state.conversation.slice(0, -1), message: message, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent }) });
+        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: state.conversation.slice(0, -1), message: message, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent, user_level: state.userLevel }) });
         let data = await resp.json(); hideTyping();
         state.isWaiting = false; document.getElementById("sendBtn").disabled = false;
         if (data.error) { addMessage("assistant", "❌ 出错了：" + data.error); return; }
@@ -217,6 +271,87 @@
       }
     }
     function showCode(idx) { if (state.generatedFiles[idx]) { document.getElementById("codeContent").textContent = state.generatedFiles[idx].content || ""; } }
+
+    // === Level badge switch ===
+    var levelNames = { guide: { icon: "🌱", name: "引导模式" }, standard: { icon: "🚀", name: "标准模式" }, expert: { icon: "🎯", name: "专家模式" } };
+
+    function updateLevelBadge() {
+      var info = levelNames[state.userLevel] || levelNames.guide;
+      document.getElementById("levelIcon").textContent = info.icon;
+      document.getElementById("levelText").textContent = info.name;
+      // Show/hide supplement input for guide mode
+      var sa = document.getElementById("supplementArea");
+      if (sa) sa.classList.toggle("hidden", state.userLevel !== "guide");
+    }
+
+    document.getElementById("levelBadge").addEventListener("click", function(e) {
+      e.stopPropagation();
+      document.getElementById("levelDropdown").classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", function() {
+      document.getElementById("levelDropdown").classList.add("hidden");
+    });
+
+    document.getElementById("levelDropdown").addEventListener("click", function(e) { e.stopPropagation(); });
+
+    document.querySelectorAll(".level-option").forEach(function(opt) {
+      opt.addEventListener("click", function() {
+        var newLevel = this.dataset.level;
+        state.userLevel = newLevel;
+        updateLevelBadge();
+        document.getElementById("levelDropdown").classList.add("hidden");
+        // Save to localStorage with timestamp
+        try { localStorage.setItem("frontguide_level", JSON.stringify({ level: newLevel, ts: Date.now() })); } catch(e) {}
+        // Show expert panel if switching to expert
+        if (newLevel === "expert" && document.getElementById("chatPanel").classList.contains("hidden") && document.getElementById("step1Panel").classList.contains("hidden") && document.getElementById("platformPanel").classList.contains("hidden")) {
+          document.getElementById("expertPanel").classList.remove("hidden");
+        } else {
+          document.getElementById("expertPanel").classList.add("hidden");
+        }
+      });
+    });
+
+    // Restore level from localStorage (7-day expiry)
+    try {
+      var saved = JSON.parse(localStorage.getItem("frontguide_level"));
+      if (saved && saved.ts && (Date.now() - saved.ts < 7 * 24 * 60 * 60 * 1000)) {
+        state.userLevel = saved.level;
+      }
+    } catch(e) {}
+    updateLevelBadge();
+
+    // === Expert panel buttons ===
+    document.getElementById("expertFullGuide").addEventListener("click", function() {
+      document.getElementById("expertPanel").classList.add("hidden");
+      document.getElementById("step1Panel").classList.remove("hidden");
+    });
+
+    document.getElementById("expertDirectCode").addEventListener("click", function() {
+      document.getElementById("expertPanel").classList.add("hidden");
+      document.getElementById("chatPanel").classList.remove("hidden");
+      setStep(4);
+      state.selectedPlatform = "";
+      startChatWithPlatform();
+    });
+
+    document.getElementById("expertDesignMd").addEventListener("click", function() {
+      document.getElementById("expertPanel").classList.add("hidden");
+      document.getElementById("platformPanel").classList.remove("hidden");
+      setStep(3);
+      var dmCard = document.querySelector('.platform-card[data-platform="designmd"]');
+      if (dmCard) dmCard.click();
+    });
+
+    // === Supplement input ===
+    document.getElementById("supplementBtn").addEventListener("click", function() {
+      var input = document.getElementById("supplementInput");
+      var val = input.value.trim();
+      if (val) { sendMessageWithText("补充说明: " + val); input.value = ""; }
+    });
+    document.getElementById("supplementInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") document.getElementById("supplementBtn").click();
+    });
 
     // Platform selection
     document.querySelectorAll(".platform-card").forEach(function(card) {
@@ -285,7 +420,7 @@
       state.isWaiting = true; showTyping(); document.getElementById("sendBtn").disabled = true;
       let msg = state.selectedPlatform ? "我选择了设计平台: " + state.selectedPlatform + (state.selectedBrand ? "，品牌: " + state.selectedBrand : "") + "。请基于这个平台继续引导我完成后续设计步骤。" : "请开始引导我，先帮我推荐设计平台。";
       try {
-        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: [], message: msg, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent }) });
+        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: [], message: msg, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent, user_level: state.userLevel }) });
         let data = await resp.json(); hideTyping(); state.isWaiting = false; document.getElementById("sendBtn").disabled = false;
         if (data.error) { addMessage("assistant", "❌ 出错了：" + data.error); return; }
         addMessage("assistant", data.content);
@@ -322,7 +457,7 @@
 
     document.getElementById("sendBtn").addEventListener("click", sendMessage);
     document.getElementById("userInput").addEventListener("keypress", function(e) { if (e.key === "Enter") sendMessage(); });
-    document.getElementById("resetBtn").addEventListener("click", function() { if (confirm("确定重新开始吗？")) { state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "" }; document.getElementById("chatMessages").innerHTML = ""; document.getElementById("optionArea").innerHTML = ""; document.getElementById("codePanel").classList.add("hidden"); document.getElementById("chatPanel").classList.add("hidden"); document.getElementById("platformPanel").classList.add("hidden"); document.getElementById("step1Panel").classList.remove("hidden"); document.getElementById("platformBadge").classList.add("hidden"); setStep(1); } });
+    document.getElementById("resetBtn").addEventListener("click", function() { if (confirm("确定重新开始吗？")) { state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "", userLevel: state.userLevel }; document.getElementById("chatMessages").innerHTML = ""; document.getElementById("optionArea").innerHTML = ""; document.getElementById("codePanel").classList.add("hidden"); document.getElementById("chatPanel").classList.add("hidden"); document.getElementById("platformPanel").classList.add("hidden"); document.getElementById("step1Panel").classList.remove("hidden"); document.getElementById("platformBadge").classList.add("hidden"); document.getElementById("expertPanel").classList.add("hidden"); document.getElementById("levelDropdown").classList.add("hidden"); setStep(1); } });
     document.getElementById("previewTab").addEventListener("click", function() { document.getElementById("previewArea").classList.remove("hidden"); document.getElementById("codeArea").classList.add("hidden"); this.classList.add("bg-indigo-50", "text-indigo-600"); document.getElementById("codeTab").classList.remove("bg-indigo-50", "text-indigo-600"); document.getElementById("codeTab").classList.add("text-gray-500"); });
     document.getElementById("codeTab").addEventListener("click", function() { document.getElementById("codeArea").classList.remove("hidden"); document.getElementById("previewArea").classList.add("hidden"); this.classList.add("bg-indigo-50", "text-indigo-600"); document.getElementById("previewTab").classList.remove("bg-indigo-50", "text-indigo-600"); document.getElementById("previewTab").classList.add("text-gray-500"); });
     document.getElementById("downloadBtn").addEventListener("click", function() { let html = state.previewHtml || (state.generatedFiles[0] ? state.generatedFiles[0].content : ""); if (!html) { alert("还没有生成代码"); return; } let blob = new Blob([html], { type: "text/html" }); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "frontend-design.html"; a.click(); });
