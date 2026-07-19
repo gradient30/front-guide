@@ -223,11 +223,11 @@
       html += '<p class="text-sm text-gray-600 mb-3">' + (structured.question || "请选择：") + '</p>';
       html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
       structured.options.forEach(function(opt) {
-        html += '<div class="option-card border-2 border-gray-200 rounded-xl p-4" data-option-id="' + opt.id + '" data-option-title="' + escapeHtml(opt.title) + '">';
-        html += '<div class="flex items-start justify-between mb-1"><span class="font-bold text-gray-800">' + escapeHtml(opt.title) + '</span><span class="text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded">' + opt.id + '</span></div>';
+        html += '<div class="option-card border-2 border-gray-200 rounded-xl p-4" data-option-id="' + escapeHtml(opt.id) + '" data-option-title="' + escapeHtml(opt.title) + '">';
+        html += '<div class="flex items-start justify-between mb-1"><span class="font-bold text-gray-800">' + escapeHtml(opt.title) + '</span><span class="text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded">' + escapeHtml(opt.id) + '</span></div>';
         html += '<p class="text-sm text-gray-500 mb-2">' + escapeHtml(opt.description || "") + '</p>';
         if (opt.reference) html += '<p class="text-xs text-gray-400 italic">' + escapeHtml(opt.reference) + '</p>';
-        if (opt.colors) { html += '<div class="flex gap-2 my-3">'; opt.colors.forEach(function(c) { html += '<div class="color-swatch" style="background:' + escapeHtml(c) + '"></div>'; }); html += '</div>'; }
+        if (opt.colors) { html += '<div class="flex gap-2 my-3">'; opt.colors.forEach(function(c) { var cv = /^[a-z0-9#()._-]+$/i.test(c) ? escapeHtml(c) : '#ccc'; html += '<div class="color-swatch" style="background:' + cv + '"></div>'; }); html += '</div>'; }
         html += '</div>';
       });
       html += '</div>';
