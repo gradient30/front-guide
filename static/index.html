@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>前端设计引导助手 v2.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, sans-serif; }
+    .step-active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .step-done { background: #10b981; color: white; }
+    .step-pending { background: #e5e7eb; color: #9ca3af; }
+    .chat-bubble-ai { background: #f3f4f6; border-radius: 18px 18px 18px 4px; }
+    .chat-bubble-user { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border-radius: 18px 18px 4px 18px; }
+    .option-card { transition: all 0.2s; cursor: pointer; }
+    .option-card:hover { border-color: #6366f1; box-shadow: 0 4px 12px rgba(99,102,241,0.15); transform: translateY(-2px); }
+    .option-card.selected { border-color: #6366f1; background: #eef2ff; }
+    .typing-dot { animation: typing 1.4s infinite; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing { 0%,60%,100% { opacity: 0.3; } 30% { opacity: 1; } }
+    .code-block { background: #1e293b; color: #e2e8f0; font-family: 'Fira Code', monospace; }
+    .color-swatch { width: 40px; height: 40px; border-radius: 8px; display: inline-block; }
+    #previewFrame { width: 100%; height: 600px; border: 1px solid #e5e7eb; border-radius: 12px; }
+    .file-tab { padding: 8px 16px; border-bottom: 2px solid transparent; cursor: pointer; }
+    .file-tab.active { border-bottom-color: #6366f1; color: #6366f1; }
+    #chatMessages { scroll-behavior: smooth; }
+    .platform-card { transition: all 0.3s; cursor: pointer; }
+    .platform-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .platform-card.selected { border-color: #6366f1; background: #eef2ff; }
+    .brand-card { transition: all 0.2s; cursor: pointer; }
+    .brand-card:hover { border-color: #8b5cf6; background: #f5f3ff; }
+    .brand-card.selected { border-color: #8b5cf6; background: #ede9fe; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-indigo-50 min-h-screen">
+  <div class="max-w-6xl mx-auto p-6">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-800 flex items-center justify-center gap-2">
+        <span class="text-4xl">🎨</span> 前端设计引导助手 v2.0
+      </h1>
+      <p class="text-gray-500 mt-2">整合 MUI / DaisyUI / shadcn/ui / DESIGN.md 四大设计平台，小白也能设计出优秀 UI</p>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 mb-8 flex-wrap" id="stepBar">
+      <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-active" data-step="1"><span>1</span> 上传需求</div>
+      <div class="text-gray-400">→</div>
+      <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-pending" data-step="2"><span>2</span> 选择平台</div>
+      <div class="text-gray-400">→</div>
+      <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-pending" data-step="3"><span>3</span> 设计引导</div>
+      <div class="text-gray-400">→</div>
+      <div class="step-item flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium step-pending" data-step="4"><span>4</span> 生成代码</div>
+    </div>
+
+    <!-- 步骤1: 上传需求 -->
+    <div id="step1Panel" class="bg-white rounded-2xl shadow-lg p-8 mb-4">
+      <h2 class="text-xl font-bold mb-4 text-gray-800">第一步：上传你的项目需求</h2>
+      <p class="text-gray-500 mb-6">上传需求文档（PDF/TXT/MD），或直接输入项目描述。也可以上传参考图或 DESIGN.md 文件。</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">上传文档</label>
+          <div id="dropZone" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-indigo-400 transition">
+            <div class="text-4xl mb-2">📄</div>
+            <p class="text-gray-500">点击选择文件或拖拽到这里</p>
+            <p class="text-gray-400 text-xs mt-1">支持 PDF / TXT / MD</p>
+            <input type="file" id="fileInput" class="hidden" accept=".pdf,.txt,.md,.markdown">
+          </div>
+          <div id="fileInfo" class="mt-3 hidden"><div class="flex items-center gap-2 text-sm text-green-600"><span>✅</span> <span id="fileName"></span></div></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">或者直接输入项目描述</label>
+          <textarea id="textInput" class="w-full h-32 border border-gray-300 rounded-xl p-3 text-sm resize-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400" placeholder="比如：我要做一个设备管理平台，管理公司设备借用归还维护..."></textarea>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-between">
+        <div id="configStatus" class="text-sm text-gray-500">检查 AI 配置中...</div>
+        <button id="startBtn" class="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl font-medium hover:shadow-lg transition disabled:opacity-50" disabled>开始引导 →</button>
+      </div>
+    </div>
+
+    <!-- 平台选择面板 -->
+    <div id="platformPanel" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-4">
+      <h2 class="text-xl font-bold mb-4 text-gray-800">第二步：选择设计平台</h2>
+      <p class="text-gray-500 mb-4">AI 已根据你的需求推荐了合适的平台，你也可以自己选择。</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="platform-card border-2 border-gray-200 rounded-xl p-5" data-platform="daisyui">
+          <div class="flex items-center gap-3 mb-2"><span class="text-3xl">🌼</span><div><h3 class="font-bold text-gray-800">DaisyUI</h3><p class="text-xs text-gray-400">Tailwind CSS 组件库</p></div></div>
+          <p class="text-sm text-gray-500 mb-2">最简单，纯 HTML+CSS 就能用。内置 30+ 主题，适合快速出原型。</p>
+          <div class="flex gap-2 flex-wrap"><span class="text-xs px-2 py-1 bg-green-100 text-green-600 rounded">小白友好</span><span class="text-xs px-2 py-1 bg-blue-100 text-blue-600 rounded">无需React</span><span class="text-xs px-2 py-1 bg-purple-100 text-purple-600 rounded">多主题</span></div>
+        </div>
+        <div class="platform-card border-2 border-gray-200 rounded-xl p-5" data-platform="shadcn">
+          <div class="flex items-center gap-3 mb-2"><span class="text-3xl">✨</span><div><h3 class="font-bold text-gray-800">shadcn/ui</h3><p class="text-xs text-gray-400">极简现代风格</p></div></div>
+          <p class="text-sm text-gray-500 mb-2">黑白灰极简风格，精致细腻。适合 SaaS 产品和开发者工具。</p>
+          <div class="flex gap-2 flex-wrap"><span class="text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded">高品质设计</span><span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">现代SaaS</span><span class="text-xs px-2 py-1 bg-pink-100 text-pink-600 rounded">流行趋势</span></div>
+        </div>
+        <div class="platform-card border-2 border-gray-200 rounded-xl p-5" data-platform="mui">
+          <div class="flex items-center gap-3 mb-2"><span class="text-3xl">📐</span><div><h3 class="font-bold text-gray-800">Material UI</h3><p class="text-xs text-gray-400">Google Material Design</p></div></div>
+          <p class="text-sm text-gray-500 mb-2">Google 设计规范，组件齐全。适合企业级后台管理系统。</p>
+          <div class="flex gap-2 flex-wrap"><span class="text-xs px-2 py-1 bg-blue-100 text-blue-600 rounded">企业级</span><span class="text-xs px-2 py-1 bg-orange-100 text-orange-600 rounded">规范组件</span><span class="text-xs px-2 py-1 bg-cyan-100 text-cyan-600 rounded">Dashboard</span></div>
+        </div>
+        <div class="platform-card border-2 border-gray-200 rounded-xl p-5" data-platform="designmd">
+          <div class="flex items-center gap-3 mb-2"><span class="text-3xl">🎯</span><div><h3 class="font-bold text-gray-800">DESIGN.md</h3><p class="text-xs text-gray-400">品牌设计系统</p></div></div>
+          <p class="text-sm text-gray-500 mb-2">70+ 知名品牌设计系统（Linear, Stripe, Notion 等），精确复刻品牌风格。</p>
+          <div class="flex gap-2 flex-wrap"><span class="text-xs px-2 py-1 bg-red-100 text-red-600 rounded">品牌复刻</span><span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-600 rounded">AI驱动</span><span class="text-xs px-2 py-1 bg-emerald-100 text-emerald-600 rounded">70+品牌</span></div>
+        </div>
+      </div>
+      <!-- DESIGN.md 品牌选择 (默认隐藏) -->
+      <div id="brandSelector" class="hidden mt-4">
+        <h3 class="font-bold text-gray-700 mb-2">选择品牌设计系统：</h3><p class="text-sm text-gray-400 mb-3">选择一个你喜欢的品牌风格，AI 会按照该品牌的设计规范（颜色、字体、间距）来生成界面。不知道选哪个？推荐试试 <strong>claude</strong>（暖色文艺风）或 <strong>linear.app</strong>（极简科技风）。</p>
+        <div id="brandList" class="space-y-3"></div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="skipPlatformBtn" class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700">让 AI 帮我选</button>
+        <button id="confirmPlatformBtn" class="px-6 py-3 bg-indigo-500 text-white rounded-xl font-medium hover:bg-indigo-600 transition disabled:opacity-50" disabled>确认平台 →</button>
+      </div>
+    </div>
+
+    <!-- 对话引导面板 -->
+    <div id="chatPanel" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-gray-800">设计引导对话</h2>
+        <div class="flex gap-2 items-center">
+          <span id="platformBadge" class="hidden text-xs px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full font-medium"></span>
+          <button id="resetBtn" class="text-sm text-gray-400 hover:text-red-500">重新开始</button>
+        </div>
+      </div>
+      <div id="chatMessages" class="space-y-4 mb-4 max-h-[500px] overflow-y-auto p-2"></div>
+      <div id="optionArea" class="mb-4"></div>
+      <div class="flex gap-2">
+        <input id="userInput" type="text" class="flex-1 border border-gray-300 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400" placeholder="输入你的想法，或直接点击上方选项...">
+        <button id="sendBtn" class="px-6 py-3 bg-indigo-500 text-white rounded-xl font-medium hover:bg-indigo-600 transition">发送</button>
+      </div>
+    </div>
+
+    <!-- 代码生成面板 -->
+    <div id="codePanel" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-gray-800">生成结果</h2>
+        <div class="flex gap-2">
+          <button id="previewTab" class="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-50 text-indigo-600">预览</button>
+          <button id="codeTab" class="px-4 py-2 text-sm font-medium rounded-lg text-gray-500 hover:bg-gray-50">代码</button>
+          <button id="downloadBtn" class="px-4 py-2 text-sm font-medium rounded-lg bg-green-50 text-green-600 hover:bg-green-100">下载</button>
+        </div>
+      </div>
+      <div id="previewArea" class="mb-4"><iframe id="previewFrame" sandbox="allow-scripts"></iframe></div>
+      <div id="codeArea" class="hidden">
+        <div class="flex gap-1 border-b border-gray-200 mb-2" id="fileTabs"></div>
+        <pre class="code-block rounded-xl p-4 overflow-auto max-h-[600px]"><code id="codeContent"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "" };
+
+    function setStep(n) { document.querySelectorAll(".step-item").forEach((el, i) => { let n2 = i + 1; el.classList.remove("step-active", "step-done", "step-pending"); if (n2 < n) el.classList.add("step-done"); else if (n2 === n) el.classList.add("step-active"); else el.classList.add("step-pending"); }); }
+    function escapeHtml(t) { let d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+    function formatContent(text) { let s = escapeHtml(text); return s.replace(/```(\w*)\n([\s\S]*?)```/g, function(m, lang, code) { return '<pre class="code-block rounded-lg p-3 my-2 overflow-x-auto"><code>' + code.trim() + '</code></pre>'; }).replace(/### (.+)/g, "<h3 class='font-bold mt-2 mb-1'>$1</h3>").replace(/## (.+)/g, "<h2 class='font-bold text-base mt-2 mb-1'>$1</h2>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>"); }
+    function addMessage(role, content) { state.conversation.push({ role: role, content: content }); renderMessages(); }
+    function renderMessages() { const c = document.getElementById("chatMessages"); c.innerHTML = state.conversation.map(function(msg) { if (msg.role === "user") return '<div class="flex justify-end"><div class="chat-bubble-user px-4 py-3 max-w-[80%] text-sm">' + escapeHtml(msg.content) + '</div></div>'; else return '<div class="flex justify-start"><div class="chat-bubble-ai px-4 py-3 max-w-[85%] text-sm">' + formatContent(msg.content) + '</div></div>'; }).join(""); c.scrollTop = c.scrollHeight; }
+    function showTyping() { const c = document.getElementById("chatMessages"); let e = document.getElementById("typingIndicator"); if (e) e.remove(); const d = document.createElement("div"); d.id = "typingIndicator"; d.className = "flex justify-start"; d.innerHTML = '<div class="chat-bubble-ai px-4 py-3 flex gap-1"><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div><div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div></div>'; c.appendChild(d); c.scrollTop = c.scrollHeight; }
+    function hideTyping() { let e = document.getElementById("typingIndicator"); if (e) e.remove(); }
+
+    function renderOptions(structured) {
+      const area = document.getElementById("optionArea");
+      if (!structured || !structured.options) { area.innerHTML = ""; return; }
+      let html = '<div class="bg-indigo-50 rounded-xl p-4 mb-3"><p class="text-sm font-medium text-indigo-800 mb-1">' + (structured.summary || "") + '</p></div>';
+      html += '<p class="text-sm text-gray-600 mb-3">' + (structured.question || "请选择：") + '</p>';
+      html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
+      structured.options.forEach(function(opt) {
+        html += '<div class="option-card border-2 border-gray-200 rounded-xl p-4" data-option-id="' + opt.id + '" data-option-title="' + escapeHtml(opt.title) + '">';
+        html += '<div class="flex items-start justify-between mb-1"><span class="font-bold text-gray-800">' + escapeHtml(opt.title) + '</span><span class="text-xs px-2 py-1 bg-indigo-100 text-indigo-600 rounded">' + opt.id + '</span></div>';
+        html += '<p class="text-sm text-gray-500 mb-2">' + escapeHtml(opt.description || "") + '</p>';
+        if (opt.reference) html += '<p class="text-xs text-gray-400 italic">' + escapeHtml(opt.reference) + '</p>';
+        if (opt.colors) { html += '<div class="flex gap-2 my-3">'; opt.colors.forEach(function(c) { html += '<div class="color-swatch" style="background:' + escapeHtml(c) + '"></div>'; }); html += '</div>'; }
+        html += '</div>';
+      });
+      html += '</div>';
+      area.innerHTML = html;
+      area.querySelectorAll(".option-card").forEach(function(card) {
+        card.addEventListener("click", function() {
+          if (state.isWaiting) return;
+          let optId = card.dataset.optionId; let optTitle = card.dataset.optionTitle;
+          card.classList.add("selected");
+          area.innerHTML = "";
+          sendMessageWithText("我选择 " + optId + ": " + optTitle);
+        });
+      });
+    }
+
+    async function sendMessageWithText(message) {
+      if (state.isWaiting) return;
+      state.isWaiting = true; addMessage("user", message);
+      document.getElementById("userInput").value = ""; showTyping();
+      document.getElementById("sendBtn").disabled = true;
+      try {
+        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: state.conversation.slice(0, -1), message: message, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent }) });
+        let data = await resp.json(); hideTyping();
+        state.isWaiting = false; document.getElementById("sendBtn").disabled = false;
+        if (data.error) { addMessage("assistant", "❌ 出错了：" + data.error); return; }
+        addMessage("assistant", data.content);
+        if (data.structured) { renderOptions(data.structured); if (data.structured.step === "code") { state.generatedFiles = data.structured.files || []; state.previewHtml = data.structured.preview_html || ""; renderCodePanel(); } }
+      } catch (e) { hideTyping(); state.isWaiting = false; document.getElementById("sendBtn").disabled = false; addMessage("assistant", "❌ 网络错误：" + e.message); }
+    }
+
+    async function sendMessage() { let input = document.getElementById("userInput"); let message = input.value.trim(); if (!message || state.isWaiting) return; sendMessageWithText(message); }
+
+    function renderCodePanel() {
+      document.getElementById("codePanel").classList.remove("hidden"); setStep(4);
+      if (state.previewHtml) { document.getElementById("previewFrame").srcdoc = state.previewHtml; }
+      if (state.generatedFiles.length > 0) {
+        let tabs = document.getElementById("fileTabs");
+        tabs.innerHTML = state.generatedFiles.map(function(f, i) { return '<div class="file-tab ' + (i === 0 ? "active" : "") + '" data-file-idx="' + i + '">' + escapeHtml(f.path) + '</div>'; }).join("");
+        showCode(0);
+        tabs.querySelectorAll(".file-tab").forEach(function(tab) { tab.addEventListener("click", function() { tabs.querySelectorAll(".file-tab").forEach(function(t) { t.classList.remove("active"); }); tab.classList.add("active"); showCode(parseInt(tab.dataset.fileIdx)); }); });
+      }
+    }
+    function showCode(idx) { if (state.generatedFiles[idx]) { document.getElementById("codeContent").textContent = state.generatedFiles[idx].content || ""; } }
+
+    // Platform selection
+    document.querySelectorAll(".platform-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        document.querySelectorAll(".platform-card").forEach(function(c) { c.classList.remove("selected"); });
+        card.classList.add("selected");
+        state.selectedPlatform = card.dataset.platform;
+        document.getElementById("confirmPlatformBtn").disabled = false;
+        // Show brand selector for designmd
+        if (state.selectedPlatform === "designmd") { loadBrands(); document.getElementById("brandSelector").classList.remove("hidden"); document.getElementById("confirmPlatformBtn").disabled = true; document.getElementById("confirmPlatformBtn").textContent = "请先选择品牌 →"; }
+        else { document.getElementById("brandSelector").classList.add("hidden"); document.getElementById("confirmPlatformBtn").disabled = false; document.getElementById("confirmPlatformBtn").textContent = "确认平台 →"; }
+      });
+    });
+
+    async function loadBrands() {
+      try {
+        let resp = await fetch("/api/design-md/brands"); let data = await resp.json();
+        let html = "";
+        Object.keys(data).forEach(function(category) {
+          html += '<div><p class="text-xs text-gray-400 mb-1">' + category + '</p><div class="flex gap-2 flex-wrap">';
+          data[category].forEach(function(brand) {
+            html += '<div class="brand-card border border-gray-200 rounded-lg px-3 py-1.5 text-sm" data-brand="' + brand + '">' + brand + '</div>';
+          });
+          html += '</div></div>';
+        });
+        document.getElementById("brandList").innerHTML = html;
+        var brandReqToken = 0;
+        document.querySelectorAll(".brand-card").forEach(function(card) {
+          card.addEventListener("click", async function() {
+            document.querySelectorAll(".brand-card").forEach(function(c) { c.classList.remove("selected"); });
+            card.classList.add("selected"); state.selectedBrand = card.dataset.brand;
+            var myToken = ++brandReqToken;
+            // Fetch DESIGN.md content
+            try {
+              let resp = await fetch("/api/design-md/fetch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ brand: state.selectedBrand }) });
+              let data = await resp.json();
+              if (myToken !== brandReqToken) return; // Stale response, ignore
+              if (data.content) { state.designMdContent = data.content; state.selectedPlatform = "designmd"; document.getElementById("confirmPlatformBtn").disabled = false; document.getElementById("confirmPlatformBtn").textContent = "确认平台 →"; }
+              else if (data.error) { alert("获取设计规范失败: " + data.error); }
+            } catch (e) { if (myToken === brandReqToken) alert("获取设计规范失败: " + e.message); }
+          });
+        });
+      } catch (e) { document.getElementById("brandList").innerHTML = '<p class="text-red-500 text-sm">品牌列表加载失败: ' + e.message + '</p>'; }
+    }
+
+    document.getElementById("confirmPlatformBtn").addEventListener("click", function() {
+      document.getElementById("platformPanel").classList.add("hidden");
+      document.getElementById("chatPanel").classList.remove("hidden");
+      setStep(3);
+      let badge = document.getElementById("platformBadge");
+      let labels = { daisyui: "DaisyUI", shadcn: "shadcn/ui", mui: "Material UI", designmd: "DESIGN.md: " + state.selectedBrand };
+      badge.textContent = labels[state.selectedPlatform] || state.selectedPlatform;
+      badge.classList.remove("hidden");
+      // Start chat with platform context
+      startChatWithPlatform();
+    });
+
+    document.getElementById("skipPlatformBtn").addEventListener("click", function() {
+      document.getElementById("platformPanel").classList.add("hidden");
+      document.getElementById("chatPanel").classList.remove("hidden");
+      setStep(3);
+      startChatWithPlatform();
+    });
+
+    async function startChatWithPlatform() {
+      state.isWaiting = true; showTyping(); document.getElementById("sendBtn").disabled = true;
+      let msg = state.selectedPlatform ? "我选择了设计平台: " + state.selectedPlatform + (state.selectedBrand ? "，品牌: " + state.selectedBrand : "") + "。请基于这个平台继续引导我完成后续设计步骤。" : "请开始引导我，先帮我推荐设计平台。";
+      try {
+        let resp = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_text: state.documentText, conversation: [], message: msg, selected_platform: state.selectedPlatform, design_md_content: state.designMdContent }) });
+        let data = await resp.json(); hideTyping(); state.isWaiting = false; document.getElementById("sendBtn").disabled = false;
+        if (data.error) { addMessage("assistant", "❌ 出错了：" + data.error); return; }
+        addMessage("assistant", data.content);
+        if (data.structured) renderOptions(data.structured);
+      } catch (e) { hideTyping(); state.isWaiting = false; document.getElementById("sendBtn").disabled = false; addMessage("assistant", "❌ 网络错误：" + e.message); }
+    }
+
+    // File upload
+    document.getElementById("fileInput").addEventListener("change", async function(e) {
+      let file = e.target.files[0]; if (!file) return;
+      let formData = new FormData(); formData.append("file", file);
+      try {
+        let resp = await fetch("/api/parse-document", { method: "POST", body: formData });
+        let data = await resp.json();
+        if (data.error) { alert(data.error); return; }
+        state.documentText = data.text; state.filename = data.filename;
+        document.getElementById("fileInfo").classList.remove("hidden");
+        document.getElementById("fileName").textContent = data.filename + " (" + data.text.length + " 字符)";
+        document.getElementById("startBtn").disabled = false;
+      } catch (e) { alert("文件解析失败: " + e.message); }
+    });
+    document.getElementById("dropZone").addEventListener("click", function() { document.getElementById("fileInput").click(); });
+    document.getElementById("dropZone").addEventListener("dragover", function(e) { e.preventDefault(); e.currentTarget.classList.add("border-indigo-400"); });
+    document.getElementById("dropZone").addEventListener("dragleave", function(e) { e.currentTarget.classList.remove("border-indigo-400"); });
+    document.getElementById("dropZone").addEventListener("drop", function(e) { e.preventDefault(); e.currentTarget.classList.remove("border-indigo-400"); if (e.dataTransfer.files.length > 0) { document.getElementById("fileInput").files = e.dataTransfer.files; document.getElementById("fileInput").dispatchEvent(new Event("change")); } });
+    document.getElementById("textInput").addEventListener("input", function(e) { if (e.target.value.trim().length > 10) { state.documentText = e.target.value; state.filename = "手动输入"; document.getElementById("startBtn").disabled = false; } });
+
+    document.getElementById("startBtn").addEventListener("click", function() {
+      if (!state.documentText && document.getElementById("textInput").value.trim()) { state.documentText = document.getElementById("textInput").value; }
+      document.getElementById("step1Panel").classList.add("hidden");
+      document.getElementById("platformPanel").classList.remove("hidden");
+      setStep(2);
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    document.getElementById("userInput").addEventListener("keypress", function(e) { if (e.key === "Enter") sendMessage(); });
+    document.getElementById("resetBtn").addEventListener("click", function() { if (confirm("确定重新开始吗？")) { state = { documentText: "", filename: "", conversation: [], designPlan: "", generatedFiles: [], previewHtml: "", isWaiting: false, selectedPlatform: "", designMdContent: "", selectedBrand: "" }; document.getElementById("chatMessages").innerHTML = ""; document.getElementById("optionArea").innerHTML = ""; document.getElementById("codePanel").classList.add("hidden"); document.getElementById("chatPanel").classList.add("hidden"); document.getElementById("platformPanel").classList.add("hidden"); document.getElementById("step1Panel").classList.remove("hidden"); document.getElementById("platformBadge").classList.add("hidden"); setStep(1); } });
+    document.getElementById("previewTab").addEventListener("click", function() { document.getElementById("previewArea").classList.remove("hidden"); document.getElementById("codeArea").classList.add("hidden"); this.classList.add("bg-indigo-50", "text-indigo-600"); document.getElementById("codeTab").classList.remove("bg-indigo-50", "text-indigo-600"); document.getElementById("codeTab").classList.add("text-gray-500"); });
+    document.getElementById("codeTab").addEventListener("click", function() { document.getElementById("codeArea").classList.remove("hidden"); document.getElementById("previewArea").classList.add("hidden"); this.classList.add("bg-indigo-50", "text-indigo-600"); document.getElementById("previewTab").classList.remove("bg-indigo-50", "text-indigo-600"); document.getElementById("previewTab").classList.add("text-gray-500"); });
+    document.getElementById("downloadBtn").addEventListener("click", function() { let html = state.previewHtml || (state.generatedFiles[0] ? state.generatedFiles[0].content : ""); if (!html) { alert("还没有生成代码"); return; } let blob = new Blob([html], { type: "text/html" }); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "frontend-design.html"; a.click(); });
+
+    fetch("/api/config").then(function(r) { return r.json(); }).then(function(data) {
+      let el = document.getElementById("configStatus");
+      if (data.llm_configured) {
+        el.innerHTML = '<span class="text-green-600">✅ AI 已连接</span> <span class="text-gray-400">(' + data.model + ')</span>';
+        document.getElementById("startBtn").disabled = false;
+      } else {
+        el.innerHTML = '<span class="text-red-500">❌ AI 未配置</span> <span class="text-gray-400 text-xs block mt-1">需要先配置 LLM API Key。请设置环境变量 LLM_API_KEY 或检查 Hermes config.yaml</span>';
+        document.getElementById("startBtn").disabled = true;
+        document.getElementById("startBtn").title = "AI 未配置，无法使用";
+      }
+    });
+  </script>
+</body>
+</html>
